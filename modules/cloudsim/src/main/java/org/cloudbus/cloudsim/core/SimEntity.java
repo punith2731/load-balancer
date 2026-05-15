@@ -435,7 +435,13 @@ public abstract class SimEntity implements Cloneable {
 	 */
 	public void shutdownEntity() {
 		Log.printlnConcat(CloudSim.clock(), ": ", getName(), " is shutting down...");
-		incomingEvents = null;
+		// Clear the queue but keep the reference alive so dispatchEvent() never
+		// hits a NullPointerException when a late-arriving event targets this entity.
+		if (incomingEvents != null) {
+			incomingEvents.clear();
+		} else {
+			incomingEvents = new EventQueue();
+		}
 		state = EntityStatus.FINISHED;
 	}
 

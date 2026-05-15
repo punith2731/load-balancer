@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudSim Simulator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --blue:      #58a6ff;
+      --green:     #3fb950;
+      --orange:    #d29922;
+      --red:       #f85149;
+      --blue-dim:  rgba(88,166,255,0.12);
+      --green-dim: rgba(63,185,80,0.12);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo svg { color: var(--blue); }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(88,166,255,0.3);
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      margin-bottom: 32px;
+    }
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* ── MAIN GRID ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 20px; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .form-group input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input[type="number"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--blue);
+      color: #0d1117;
+      border-color: var(--blue);
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+    }
+
+    /* ── STATUS PILL ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+      margin-top: 14px;
+      font-weight: 500;
+    }
+    .status-pill.idle    { background: rgba(139,148,158,0.12); color: var(--muted); }
+    .status-pill.running { background: rgba(210,153,34,0.15);  color: var(--orange); }
+    .status-pill.done    { background: var(--green-dim);        color: var(--green); }
+    .status-pill.error   { background: rgba(248,81,73,0.12);   color: var(--red); }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .dot.pulse { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── STAT CARDS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .stat-card .s-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .stat-card .s-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-card .s-value.blue   { color: var(--blue); }
+    .stat-card .s-value.green  { color: var(--green); }
+    .stat-card .s-value.orange { color: var(--orange); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    thead th {
+      background: rgba(255,255,255,0.03);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid rgba(48,54,61,0.6); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody td {
+      padding: 9px 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-success { background: var(--green-dim); color: var(--green); }
+    .badge-fail    { background: rgba(248,81,73,0.12); color: var(--red); }
+
+    /* ── EMPTY / LOADING STATES ── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 60px 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty-state svg { opacity: 0.35; }
+    .empty-state p { font-size: 0.9rem; }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 800px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      CloudSim Simulator
+    </a>
+    <span class="nav-badge">v7.0</span>
+  </nav>
+
+  <div class="page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1>Cloud Computing Simulation</h1>
+      <p>Configure and run a CloudSim web workload simulation. Results appear as a structured table below.</p>
+    </div>
+
+    <div class="main-grid">
+
+      <!-- LEFT: CONTROLS -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+            </svg>
+            Simulation Parameters
+          </div>
+          <div class="card-body">
+            <form id="run-form">
+              <div class="form-group">
+                <label for="sessionCount">Number of Sessions</label>
+                <input id="sessionCount" type="number" min="1" max="1000" step="1" value="50" />
+                <p class="hint">Each session generates multiple cloudlets (1 – 1000)</p>
+              </div>
+              <button class="btn btn-primary" type="submit" id="run-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Run Simulation
+              </button>
+              <button class="btn btn-ghost" type="button" id="reset-btn">Reset</button>
+            </form>
+
+            <div class="status-pill idle" id="status-pill">
+              <span class="dot"></span>
+              <span id="status-text">Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO CARD -->
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            About
+          </div>
+          <div class="card-body" style="font-size:0.83rem; color:var(--muted); line-height:1.7;">
+            <p>Simulates a cloud datacenter with an <strong style="color:var(--text)">App Server VM</strong> and a <strong style="color:var(--text)">DB Server VM</strong> handling web sessions.</p>
+            <br/>
+            <p>Each session produces CPU and I/O cloudlets scheduled by a <strong style="color:var(--text)">WebBroker</strong> using time-shared scheduling.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: RESULTS -->
+      <div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="s-label">Sessions</div>
+            <div class="s-value blue" id="stat-sessions">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-label">Cloudlets</div>
+            <div class="s-value green" id="stat-cloudlets">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-label">Canceled</div>
+            <div class="s-value orange" id="stat-canceled">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-label">Time (ms)</div>
+            <div class="s-value" id="stat-time">—</div>
+          </div>
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="card">
+          <div class="card-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>
+            </svg>
+            Cloudlet Results
+            <span id="row-count" style="margin-left:auto; font-size:0.75rem; color:var(--muted); font-weight:400;"></span>
+          </div>
+          <div id="table-container">
+            <div class="empty-state" id="empty-state">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+              </svg>
+              <p>Run a simulation to see results here.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? location.origin : 'http://localhost:8080';
+
+    const form        = document.getElementById('run-form');
+    const runBtn      = document.getElementById('run-btn');
+    const resetBtn    = document.getElementById('reset-btn');
+    const pill        = document.getElementById('status-pill');
+    const statusText  = document.getElementById('status-text');
+    const tableBox    = document.getElementById('table-container');
+    const emptyState  = document.getElementById('empty-state');
+    const rowCount    = document.getElementById('row-count');
+
+    const statSessions  = document.getElementById('stat-sessions');
+    const statCloudlets = document.getElementById('stat-cloudlets');
+    const statCanceled  = document.getElementById('stat-canceled');
+    const statTime      = document.getElementById('stat-time');
+
+    function setStatus(state, text) {
+      pill.className = 'status-pill ' + state;
+      const dot = pill.querySelector('.dot');
+      dot.className = 'dot' + (state === 'running' ? ' pulse' : '');
+      statusText.textContent = text;
+    }
+
+    // Parse the raw summary lines into structured rows
+    // Format: "ID; SessionId; Ram; VmId; Delay; IdealStart; ExecStart; Length; IOLength; CPUTime; FinishTime; Status; Finished"
+    function parseCloudlets(lines) {
+      const rows = [];
+      let inData = false;
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) continue;
+        // Header line contains semicolons and "CloudletId"
+        if (t.startsWith('CloudletId')) { inData = true; continue; }
+        if (!inData) continue;
+        if (t.startsWith('...')) continue;
+        const parts = t.split(';').map(s => s.trim());
+        if (parts.length >= 12) {
+          rows.push({
+            id:         parts[0],
+            sessionId:  parts[1],
+            ram:        parseFloat(parts[2]).toFixed(1),
+            vmId:       parts[3],
+            execStart:  parseFloat(parts[6]).toFixed(2),
+            cpuTime:    parseFloat(parts[9]).toFixed(2),
+            finishTime: parseFloat(parts[10]).toFixed(2),
+            status:     parts[11],
+          });
+        }
+      }
+      return rows;
+    }
+
+    function renderTable(rows) {
+      if (!rows.length) {
+        tableBox.innerHTML = '';
+        tableBox.appendChild(emptyState);
+        emptyState.querySelector('p').textContent = 'No cloudlet data returned.';
+        rowCount.textContent = '';
+        return;
+      }
+
+      rowCount.textContent = `Showing ${rows.length} cloudlets`;
+
+      const html = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cloudlet ID</th>
+                <th>Session ID</th>
+                <th>VM ID</th>
+                <th>RAM (MB)</th>
+                <th>Start Time (s)</th>
+                <th>CPU Time (s)</th>
+                <th>Finish Time (s)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td>${r.id}</td>
+                  <td>${r.sessionId}</td>
+                  <td>${r.vmId}</td>
+                  <td>${r.ram}</td>
+                  <td>${r.execStart}</td>
+                  <td>${r.cpuTime}</td>
+                  <td>${r.finishTime}</td>
+                  <td><span class="badge ${r.status.trim() === 'SUCCESS' ? 'badge-success' : 'badge-fail'}">${r.status.trim()}</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      tableBox.innerHTML = html;
+    }
+
+    function showLoading() {
+      tableBox.innerHTML = `
+        <div class="empty-state">
+          <div class="spinner"></div>
+          <p>Simulation running…</p>
+        </div>`;
+      rowCount.textContent = '';
+    }
+
+    function resetUI() {
+      document.getElementById('sessionCount').value = 50;
+      statSessions.textContent  = '—';
+      statCloudlets.textContent = '—';
+      statCanceled.textContent  = '—';
+      statTime.textContent      = '—';
+      tableBox.innerHTML = '';
+      tableBox.appendChild(emptyState);
+      emptyState.querySelector('p').textContent = 'Run a simulation to see results here.';
+      rowCount.textContent = '';
+      setStatus('idle', 'Ready');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const count = Math.max(1, Math.min(1000, parseInt(document.getElementById('sessionCount').value) || 50));
+
+      runBtn.disabled = true;
+      setStatus('running', 'Running…');
+      showLoading();
+
+      try {
+        const res  = await fetch(`${API_BASE}/api/run?sessionCount=${count}`);
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Simulation failed');
+
+        statSessions.textContent  = data.sessionCount;
+        statCloudlets.textContent = data.cloudletsReceived;
+        statCanceled.textContent  = data.canceledSessions;
+        statTime.textContent      = data.elapsedMs;
+
+        const rows = parseCloudlets(data.summaryLines);
+        renderTable(rows);
+        setStatus('done', `Completed — ${data.cloudletsReceived} cloudlets`);
+      } catch (err) {
+        tableBox.innerHTML = `
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f85149" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p style="color:#f85149">${err.message}</p>
+          </div>`;
+        setStatus('error', 'Failed');
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+
+    resetBtn.addEventListener('click', resetUI);
+  </script>
+</body>
+</html>

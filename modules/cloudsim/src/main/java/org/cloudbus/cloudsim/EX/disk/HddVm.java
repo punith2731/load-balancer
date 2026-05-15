@@ -196,12 +196,17 @@ public class HddVm extends MonitoredVmEX {
 
     @Override
     public List<Double> getCurrentRequestedMips() {
-        if (getHost().getGuestScheduler() instanceof VmSchedulerMapVmsToPes<?> scheduler) {
+        final HddHost host = getHost();
+        if (host == null) {
+            return super.getCurrentRequestedMips();
+        }
+
+        if (host.getGuestScheduler() instanceof VmSchedulerMapVmsToPes<?> scheduler) {
 
             List<Double> currentRequestedMips = getCloudletScheduler().getCurrentRequestedMips();
             if (isBeingInstantiated()) {
                 currentRequestedMips = new ArrayList<>();
-                for (Pe pe : getHost().getPeList()) {
+                for (Pe pe : host.getPeList()) {
                     if (scheduler.doesVmUse(this, pe)) {
                         currentRequestedMips.add(getMips());
                     } else {
@@ -227,11 +232,16 @@ public class HddVm extends MonitoredVmEX {
 
     public List<Double> getCurrentRequestedIOMips() {
         List<Double> currentRequestedMips = getCloudletScheduler().getCurrentRequestedIOMips();
+        final HddHost host = getHost();
+        if (host == null || !isBeingInstantiated()) {
+            return currentRequestedMips;
+        }
+
         if (isBeingInstantiated()) {
             currentRequestedMips = new ArrayList<>();
 
             // Put zeros for the harddisks we don't have access to from this VM
-            for (HddPe hdd : getHost().getHddList()) {
+            for (HddPe hdd : host.getHddList()) {
                 if (this.getHddsIds().contains(hdd.getId())) {
                     currentRequestedMips.add(getIoMips());
                 } else {

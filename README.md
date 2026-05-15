@@ -40,6 +40,12 @@ You will find the jars in `modules/cloudsim/target/cloudsim-$VERSION.jar` and `m
 mvn exec:java -pl modules/cloudsim-examples/ -Dexec.mainClass=org.cloudbus.cloudsim.examples.CloudSimExample1
 ```
 
+6) Run the web UI for the CloudSim web example in your browser:
+```prompt
+mvn exec:java -pl modules/cloudsim-examples/ -Dexec.mainClass=org.cloudbus.cloudsim.examples.webui.CloudSimWebApp
+```
+Then open `http://localhost:8080`.
+
 **Linux**
   1) Install Java JDK21 on your system:
   - On Debian-based Linux & Windows WSL2: 
